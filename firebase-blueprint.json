@@ -1,0 +1,313 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Publicly searchable user profile without PII such as raw email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "displayNameLower": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "bio": { "type": "string", "maxLength": 200 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "coverUrl": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "active": { "type": "boolean" },
+        "deactivatedReason": { "type": "string", "maxLength": 300 },
+        "online": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "quietStart": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "quietEnd": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$" },
+        "timeZone": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "displayNameLower", "role", "active", "online", "quietHoursEnabled", "timeZone", "createdAt", "updatedAt"]
+    },
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private user settings and PII isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "emailLower": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "theme": { "type": "string", "enum": ["LIGHT", "DARK"] },
+        "accentColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "wallpaperPreset": { "type": "string", "enum": ["none", "sunset", "ocean", "forest", "night", "paper", "custom"] },
+        "wallpaperUrl": { "type": "string", "maxLength": 500 },
+        "allowTranscription": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "emailLower", "theme", "accentColor", "wallpaperPreset", "allowTranscription", "createdAt", "updatedAt"]
+    },
+    "UserEmailIndex": {
+      "title": "UserEmailIndex",
+      "description": "SHA-256 hashed email lookup doc mapping to uid without exposing raw emails.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "UserContact": {
+      "title": "UserContact",
+      "description": "Symmetric private chat contact pointer authorizing 24-hour status visibility.",
+      "type": "object",
+      "properties": {
+        "contactUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contactUid", "conversationId", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private chat, Group, or Broadcast Channel header metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["PRIVATE", "GROUP", "CHANNEL"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "nameLower": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "privateKey": { "type": "string", "maxLength": 260 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberCount": { "type": "integer" },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "createdBy", "memberCount", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "ConversationParticipant": {
+      "title": "ConversationParticipant",
+      "description": "Membership record and per-user conversation read/delivery/unread state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["OWNER", "ADMIN", "MEMBER"] },
+        "conversationType": { "type": "string", "enum": ["PRIVATE", "GROUP", "CHANNEL"] },
+        "conversationName": { "type": "string", "maxLength": 80 },
+        "otherUserId": { "type": "string", "maxLength": 128 },
+        "unreadCount": { "type": "integer" },
+        "lastDeliveredAt": { "type": "string", "format": "date-time" },
+        "lastReadAt": { "type": "string", "format": "date-time" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["userId", "conversationId", "role", "conversationType", "unreadCount", "lastDeliveredAt", "lastReadAt", "joinedAt", "lastMessageAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message inside a conversation supporting TEXT, IMAGE, AUDIO, and SYSTEM.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "kind": { "type": "string", "enum": ["TEXT", "IMAGE", "AUDIO", "SYSTEM"] },
+        "content": { "type": "string", "maxLength": 4000 },
+        "clientMessageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "SENT"] },
+        "urgent": { "type": "boolean" },
+        "scheduledFor": { "type": "string", "format": "date-time" },
+        "sentAt": { "type": "string", "format": "date-time" },
+        "deleted": { "type": "boolean" },
+        "deletedAt": { "type": "string", "format": "date-time" },
+        "scamScore": { "type": "integer" },
+        "scamReasons": { "type": "array" },
+        "attachment": { "type": "object" },
+        "transcript": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "senderId", "senderName", "kind", "content", "clientMessageId", "status", "urgent", "deleted", "scamScore", "createdAt", "updatedAt"]
+    },
+    "MessageTask": {
+      "title": "MessageTask",
+      "description": "Actionable task converted from a conversation message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "dueAt": { "type": "string", "format": "date-time" },
+        "reminderSent": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "completedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "conversationId", "messageId", "createdBy", "title", "dueAt", "reminderSent", "completed", "createdAt", "updatedAt"]
+    },
+    "UserStatus": {
+      "title": "UserStatus",
+      "description": "24-hour text or photo status story visible to owner and private contacts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE"] },
+        "text": { "type": "string", "maxLength": 300 },
+        "backgroundColor": { "type": "string", "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "caption": { "type": "string", "maxLength": 300 },
+        "viewCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "viewCount", "createdAt", "expiresAt"]
+    },
+    "StatusView": {
+      "title": "StatusView",
+      "description": "Records a unique view on a 24-hour status item.",
+      "type": "object",
+      "properties": {
+        "viewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "viewerAvatar": { "type": "string", "maxLength": 500 },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewerId", "viewerName", "viewedAt"]
+    },
+    "TypingState": {
+      "title": "TypingState",
+      "description": "Ephemeral typing indicator per user per conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "typing": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "typing", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Privacy-preserving abuse/scam report containing only selected message snapshots.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "reportedUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportedUserName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "enum": ["SCAM", "HARASSMENT", "SPAM", "IMPERSONATION", "OTHER"] },
+        "details": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED", "DISMISSED"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "resolutionNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "reportedUserId", "conversationId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "ReportEvidence": {
+      "title": "ReportEvidence",
+      "description": "Immutable snapshot of an attached message inside a report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "AUDIO", "SYSTEM"] },
+        "contentSnapshot": { "type": "string", "maxLength": 4500 },
+        "transcriptSnapshot": { "type": "string", "maxLength": 4500 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "attachmentMimeType": { "type": "string", "maxLength": 100 },
+        "sentAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reportId", "messageId", "senderId", "senderName", "messageType", "contentSnapshot", "sentAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable audit log of all administrator actions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "enum": ["VIEW_REPORT", "VIEW_REPORT_MEDIA", "RESOLVE_REPORT", "DISMISS_REPORT", "DEACTIVATE_USER", "REACTIVATE_USER"] },
+        "targetType": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminId", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users_public/{userId}": {
+      "schema": { "$ref": "#/entities/PublicUser" },
+      "description": "Public user profiles for display, search, presence, and quiet hours."
+    },
+    "/users_private/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private user PII and theme/wallpaper/transcription settings."
+    },
+    "/user_email_index/{emailHash}": {
+      "schema": { "$ref": "#/entities/UserEmailIndex" },
+      "description": "Direct SHA-256 email lookup index without list scraping."
+    },
+    "/users_public/{userId}/contacts/{contactUid}": {
+      "schema": { "$ref": "#/entities/UserContact" },
+      "description": "Private chat contacts authorizing 24-hour status visibility."
+    },
+    "/users_public/{userId}/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/UserStatus" },
+      "description": "24-hour text and photo statuses owned by userId."
+    },
+    "/users_public/{userId}/statuses/{statusId}/views/{viewerId}": {
+      "schema": { "$ref": "#/entities/StatusView" },
+      "description": "Unique view records for each status."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Conversation metadata for PRIVATE, GROUP, and CHANNEL."
+    },
+    "/conversations/{conversationId}/participants/{participantUid}": {
+      "schema": { "$ref": "#/entities/ConversationParticipant" },
+      "description": "Master membership & role gate plus read/delivery watermarks."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Conversation messages including scheduled, urgent, media, and transcripts."
+    },
+    "/conversations/{conversationId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/MessageTask" },
+      "description": "Tasks created from messages in a conversation."
+    },
+    "/conversations/{conversationId}/typing/{typingUid}": {
+      "schema": { "$ref": "#/entities/TypingState" },
+      "description": "Ephemeral typing state per participant."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse/scam reports submitted by conversation members."
+    },
+    "/reports/{reportId}/evidence/{evidenceId}": {
+      "schema": { "$ref": "#/entities/ReportEvidence" },
+      "description": "Message snapshots attached to a report."
+    },
+    "/admin_audit_log/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable admin audit log."
+    }
+  }
+}

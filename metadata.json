@@ -1,0 +1,6 @@
+{
+  "name": "Rabt — Real-Time Private Chat",
+  "description": "Real-time private, group, and broadcast messaging with Scam & OTP Shield, Quiet Hours, Gemini Voice Note Transcription, Message-to-Task, 24-Hour Statuses, Offline Outbox, and Admin Audit Console.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

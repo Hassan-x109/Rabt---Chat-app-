@@ -1,0 +1,95 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --accent: #2563eb;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+/* Wallpaper presets (FR-03) */
+.wallpaper-none {
+  background-color: transparent;
+}
+
+.wallpaper-sunset {
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(251, 146, 60, 0.16), transparent 48%),
+    radial-gradient(circle at 82% 78%, rgba(225, 29, 72, 0.14), transparent 52%);
+}
+
+.wallpaper-ocean {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.16), transparent 50%),
+    radial-gradient(circle at 85% 85%, rgba(37, 99, 235, 0.16), transparent 55%);
+}
+
+.wallpaper-forest {
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(16, 185, 129, 0.14), transparent 48%),
+    radial-gradient(circle at 80% 75%, rgba(5, 150, 105, 0.14), transparent 52%);
+}
+
+.wallpaper-night {
+  background-image:
+    radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.12), transparent 45%),
+    radial-gradient(circle at 75% 80%, rgba(99, 102, 241, 0.14), transparent 50%);
+}
+
+.wallpaper-paper {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes voiceWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-voice-bar {
+  animation: voiceWave 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
